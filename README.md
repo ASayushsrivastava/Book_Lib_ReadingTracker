@@ -74,6 +74,27 @@ project-root
       ├── src
       ├── pom.xml
       └── application.properties
+
+
+backend
+│
+├── config
+├── controller
+├── dto
+│   ├── request
+│   └── response
+├── entity
+├── enums
+├── exception
+├── repository
+├── service
+│   ├── BookService
+│   └── impl
+├── util
+├── uploads
+├── BookTrackerApplication.java
+└── application.properties
+
 ```
 
 ---
