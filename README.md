@@ -1,17 +1,19 @@
-# Spring Boot + Angular + Azure (Free Tier)
+# Spring Boot + Angular + PostgreSQL (Free Hosting)
 
 ## Overview
 
-This project is deployed using **Microsoft Azure Free Tier** services to minimize cost while using a production-like cloud architecture.
+This project is deployed using free cloud services suitable for portfolio, academic, and small CRUD applications.
 
 ### Technology Stack
 
-- Frontend: Angular
-- Backend: Spring Boot
-- Database: Azure SQL Database (Free Offer)
-- Hosting:
-  - Azure Static Web Apps
-  - Azure App Service (Free F1)
+* Frontend: Angular
+* Backend: Spring Boot
+* Database: PostgreSQL (Neon Free Tier)
+* Hosting:
+
+  * Cloudflare Pages (Frontend)
+  * Render Free Web Service (Backend)
+* Source Control: GitHub
 
 ---
 
@@ -21,48 +23,50 @@ This project is deployed using **Microsoft Azure Free Tier** services to minimiz
                     Users
                        │
                        ▼
-        Azure Static Web Apps (Free)
-              Angular Frontend
+          Cloudflare Pages (Free)
+             Angular Frontend
                        │
-              HTTPS REST API
-                       │
-                       ▼
-       Azure App Service (Free F1)
-            Spring Boot Backend
-                       │
-                Spring Data JPA
+                HTTPS REST API
                        │
                        ▼
-      Azure SQL Database (Free Offer)
+        Render Free Web Service
+           Spring Boot Backend
+                       │
+               Spring Data JPA
+                       │
+                       ▼
+          Neon PostgreSQL Database
 ```
 
 ---
 
-# Azure Services Used
+# Services Used
 
-| Component | Azure Service | Pricing |
-|------------|---------------|----------|
-| Frontend | Azure Static Web Apps | Free |
-| Backend | Azure App Service (F1) | Free |
-| Database | Azure SQL Database (Free Offer) | Free within monthly limits |
-| Source Control | GitHub | Free |
+| Component      | Service            | Cost |
+| -------------- | ------------------ | ---- |
+| Frontend       | Cloudflare Pages   | Free |
+| Backend        | Render Web Service | Free |
+| Database       | Neon PostgreSQL    | Free |
+| Source Control | GitHub             | Free |
 
 ---
 
 # Prerequisites
 
-- Azure Account
-- GitHub Account
-- Java 21 (or your project version)
-- Maven
-- Node.js
-- Angular CLI
+* GitHub Account
+* Java 21
+* Maven
+* Node.js
+* Angular CLI
+* Neon Account
+* Render Account
+* Cloudflare Account
 
 ---
 
 # Project Structure
 
-```
+```text
 project-root
 │
 ├── frontend
@@ -74,236 +78,129 @@ project-root
       ├── src
       ├── pom.xml
       └── application.properties
-
-
-backend
-│
-├── config
-├── controller
-├── dto
-│   ├── request
-│   └── response
-├── entity
-├── enums
-├── exception
-├── repository
-├── service
-│   ├── BookService
-│   └── impl
-├── util
-├── uploads
-├── BookTrackerApplication.java
-└── application.properties
-
 ```
 
 ---
 
-# Step 1 - Create Azure SQL Database
+# Step 1 – Create Neon PostgreSQL Database
 
-Navigate to
+1. Create a free Neon project.
+2. Create a database.
+3. Copy the connection details.
 
-Azure Portal
+Save:
 
-→ SQL Databases
-
-Create:
-
-- SQL Server
-- SQL Database
-
-Choose:
-
-- Free Offer
-- Enable Auto Pause
-
-Record:
-
-```
-Server Name
-Database Name
-Username
-Password
-```
+* Host
+* Port
+* Database
+* Username
+* Password
 
 ---
 
-# Step 2 - Configure Spring Boot
+# Step 2 – Configure Spring Boot
 
 ## Maven Dependency
 
 ```xml
 <dependency>
-    <groupId>com.microsoft.sqlserver</groupId>
-    <artifactId>mssql-jdbc</artifactId>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
 </dependency>
 ```
-
----
 
 ## application.properties
 
 ```properties
-spring.datasource.url=jdbc:sqlserver://<SERVER>.database.windows.net:1433;database=<DATABASE>;encrypt=true;trustServerCertificate=false;
-
-spring.datasource.username=<USERNAME>
-spring.datasource.password=<PASSWORD>
-
-spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+spring.datasource.url=${SPRING_DATASOURCE_URL}
+spring.datasource.username=${SPRING_DATASOURCE_USERNAME}
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD}
 
 spring.jpa.hibernate.ddl-auto=update
-
-spring.jpa.database-platform=org.hibernate.dialect.SQLServerDialect
-
 spring.jpa.show-sql=true
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 ```
 
 ---
 
-# Step 3 - Build Backend
+# Step 3 – Build Backend
 
-```
+```bash
 mvn clean package
 ```
 
-Output
+---
+
+# Step 4 – Deploy Backend to Render
+
+1. Push the backend to GitHub.
+2. Create a new Web Service in Render.
+3. Connect your GitHub repository.
+4. Configure:
 
 ```
-target/app.jar
+Environment: Java
+Build Command:
+mvn clean package
+
+Start Command:
+java -jar target/*.jar
 ```
 
 ---
 
-# Step 4 - Create Azure App Service
+# Step 5 – Environment Variables
 
-Azure Portal
-
-Create Resource
-
-↓
-
-App Service
-
-Settings
-
-Runtime
-
-```
-Java 21
-```
-
-Pricing Tier
-
-```
-Free (F1)
-```
-
-Deployment
-
-```
-GitHub
-```
-
-or
-
-```
-Upload JAR
-```
-
----
-
-# Step 5 - Environment Variables
-
-Inside
-
-App Service
-
-↓
-
-Environment Variables
-
-Add
+Add the following variables in Render:
 
 ```
 SPRING_DATASOURCE_URL
-
 SPRING_DATASOURCE_USERNAME
-
 SPRING_DATASOURCE_PASSWORD
 ```
 
-Never store passwords inside GitHub.
+Never commit database credentials to GitHub.
 
 ---
 
-# Step 6 - Build Angular
+# Step 6 – Build Angular
 
-```
+```bash
 cd frontend
-
 npm install
-
 ng build --configuration production
 ```
 
-Generated folder
-
-```
-dist/
-```
-
 ---
 
-# Step 7 - Create Azure Static Web Apps
+# Step 7 – Deploy Frontend to Cloudflare Pages
 
-Azure Portal
+1. Connect the GitHub repository.
+2. Select the Angular project.
 
-↓
-
-Static Web Apps
-
-↓
-
-Connect GitHub
-
-Configuration
-
-Framework
+Build settings:
 
 ```
+Framework Preset:
 Angular
+
+Build Command:
+npm run build
+
+Output Directory:
+dist/<project-name>/browser
 ```
 
-App Location
-
-```
-/
-```
-
-Output Location
-
-```
-dist/<project-name>
-```
-
-Azure automatically creates GitHub Actions.
-
-Every push to GitHub automatically deploys the frontend.
+(Use the correct output folder for your Angular version.)
 
 ---
 
-# Step 8 - Connect Angular to Backend
-
-Example
-
-```
-environment.ts
-```
+# Step 8 – Connect Angular to Backend
 
 ```typescript
 export const environment = {
-    production: true,
-    apiUrl: "https://<app-name>.azurewebsites.net/api"
+  production: true,
+  apiUrl: "https://<render-service>.onrender.com/api"
 };
 ```
 
@@ -311,188 +208,80 @@ export const environment = {
 
 # Deployment Workflow
 
-```
+```text
 Developer
-
-↓
-
-GitHub
-
-↓
-
-Azure Static Web Apps
-
-↓
-
-Angular Website
-
--------------------------
-
-Developer
-
-↓
-
-GitHub
-
-↓
-
-Azure App Service
-
-↓
-
-Spring Boot API
-
-↓
-
-Azure SQL Database
+      │
+      ▼
+    GitHub
+      │
+ ┌────┴─────┐
+ ▼          ▼
+Cloudflare  Render
+ Pages      Spring Boot
+      │         │
+      └────┬────┘
+           ▼
+     Neon PostgreSQL
 ```
 
 ---
 
 # CI/CD
 
-Every push to GitHub
+Every push to GitHub automatically:
 
-Automatically
-
-- Builds Angular
-- Deploys Angular
-- Builds Spring Boot
-- Deploys Backend
-
-No manual deployment required.
+* Builds Angular
+* Deploys Angular
+* Builds Spring Boot
+* Deploys Backend
 
 ---
 
 # Security
 
-✔ HTTPS Enabled
-
-✔ Managed SSL Certificate
-
-✔ Environment Variables
-
-✔ Azure SQL Firewall
-
-✔ SQL Authentication
+* HTTPS enabled
+* Environment variables for secrets
+* Managed PostgreSQL
+* Automatic SSL certificates
 
 ---
 
 # Monthly Cost
 
-| Service | Cost |
-|----------|------|
-| Static Web Apps | ₹0 |
-| App Service F1 | ₹0 |
-| Azure SQL Database Free Offer | ₹0 (within free quota) |
+| Service          | Cost                         |
+| ---------------- | ---------------------------- |
+| Cloudflare Pages | ₹0                           |
+| Render           | ₹0 (within free plan limits) |
+| Neon PostgreSQL  | ₹0                           |
 
-Expected Cost
+Expected Cost:
 
 ```
 ₹0/month
 ```
 
-for small academic, portfolio, or CRUD applications.
-
----
-
-# Scaling
-
-If the application grows
-
-Upgrade
-
-```
-App Service
-F1
-
-↓
-
-B1
-```
-
-Database
-
-```
-Free Offer
-
-↓
-
-General Purpose
-```
-
-No code changes required.
-
----
-
-# Advantages
-
-- Fully hosted on Microsoft Azure
-- Production-ready architecture
-- Automatic deployments
-- Free hosting
-- Managed SQL Database
-- HTTPS enabled
-- Easy scaling
-- Suitable for portfolios and academic projects
+for low-traffic portfolio and academic projects.
 
 ---
 
 # Future Enhancements
 
-- Microsoft Entra ID Authentication
-- Azure Blob Storage
-- Azure Cache for Redis
-- Azure Monitor
-- Application Insights
-- Azure Key Vault
-- Azure CDN
-- Azure Front Door
+* JWT Authentication
+* Docker
+* GitHub Actions
+* Redis
+* File Uploads
+* Monitoring
+* Custom Domain
 
 ---
 
-# Useful Azure Services (Optional)
+# Suitable For
 
-| Service | Purpose |
-|----------|----------|
-| Azure Blob Storage | File uploads |
-| Azure Key Vault | Secrets management |
-| Application Insights | Monitoring |
-| Azure Monitor | Logs & Metrics |
-| Azure Cache for Redis | Performance |
-| Azure CDN | Faster static content |
-| Azure Front Door | Global routing |
-
----
-
-# Final Architecture
-
-```
-                        Users
-                           │
-                           ▼
-         Azure Static Web Apps (Angular)
-                           │
-                     HTTPS REST API
-                           │
-                           ▼
-        Azure App Service (Spring Boot API)
-                           │
-                    Spring Data JPA
-                           │
-                           ▼
-           Azure SQL Database (Free Offer)
-```
-
----
-
-## Suitable For
-
-- Portfolio Projects
-- College Projects
-- Employee Management Systems
-- Student Management Systems
-- Inventory Management
-- Library Management
-- Hospital Management
-- Small Business CRUD Applications
+* Portfolio Projects
+* Employee Management Systems
+* Student Management Systems
+* Inventory Management
+* Library Management
+* Hospital Management
+* Small Business CRUD Applications
